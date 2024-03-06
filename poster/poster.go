@@ -67,10 +67,10 @@ func PostReply(cfg config.Config) error {
 	body, _ := io.ReadAll(resp.Body)
 	ngaResp := decodeResp(body)
 
-	if strings.Contains(string(ngaResp), "发贴完毕 ...") {
+	if strings.Contains(ngaResp, "发贴完毕 ...") {
 		log.Println("发帖成功")
 	} else {
-		log.Println(string(ngaResp))
+		log.Println(ngaResp)
 		log.Println("发帖失败")
 	}
 

@@ -1,13 +1,13 @@
 module github.com/Xiangze-Li/nga-auto-poster
 
-go 1.20
-
-require gopkg.in/yaml.v3 v3.0.1
+go 1.22
 
 require (
 	github.com/lestrrat-go/file-rotatelogs v2.4.0+incompatible
+	github.com/pelletier/go-toml/v2 v2.1.1
 	github.com/robfig/cron/v3 v3.0.1
 	golang.org/x/text v0.12.0
+	gopkg.in/yaml.v3 v3.0.1
 )
 
 require (

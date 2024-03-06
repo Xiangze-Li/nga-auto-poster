@@ -1,6 +1,7 @@
 package main
 
 import (
+	"flag"
 	"io"
 	"log"
 	"os"
@@ -20,7 +21,11 @@ const initMsgTemplate = `自动回帖启动
 定时器  : %s
 `
 
-func init() {
+var flags = struct {
+	ConfigFile string
+}{}
+
+func init() { //nolint:gochecknoinits
 	rOut, err := rl.New(
 		"nga-auto-poster.%Y_%m_%d.log",
 		rl.WithRotationTime(time.Hour*24),
@@ -30,10 +35,14 @@ func init() {
 	utils.ExitOnError(err)
 	log.SetFlags(log.Ldate | log.Ltime)
 	log.SetOutput(io.MultiWriter(os.Stderr, rOut))
+
+	flag.StringVar(&flags.ConfigFile, "config", "config.yaml", "path to config file")
 }
 
 func main() {
-	config := config.LoadConfig("config.yaml")
+	flag.Parse()
+
+	config := config.LoadConfig(flags.ConfigFile)
 
 	c := cron.New()
 	_, err := c.AddFunc(config.Cron, func() {

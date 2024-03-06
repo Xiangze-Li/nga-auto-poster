@@ -1,12 +1,15 @@
 package config
 
 import (
+	"encoding/json"
 	"fmt"
 	"log"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/Xiangze-Li/nga-auto-poster/utils"
+	"github.com/pelletier/go-toml/v2"
 	"github.com/robfig/cron/v3"
 	"gopkg.in/yaml.v3"
 )
@@ -14,10 +17,16 @@ import (
 func LoadConfig(fileName string) Config {
 	var config Config
 
-	bConfig, err := os.ReadFile(fileName)
-	utils.ExitOnError(err)
-	err = yaml.Unmarshal(bConfig, &config)
-	utils.ExitOnError(err)
+	bConfig := utils.Must(os.ReadFile(fileName))
+
+	switch filepath.Ext(fileName) {
+	case ".toml":
+		utils.Must0(toml.Unmarshal(bConfig, &config))
+	case ".yaml", ".yml":
+		utils.Must0(yaml.Unmarshal(bConfig, &config))
+	case ".json":
+		utils.Must0(json.Unmarshal(bConfig, &config))
+	}
 
 	config.Split = strings.TrimSpace(config.Split)
 	config.Cron = strings.TrimSpace(config.Cron)
@@ -44,13 +53,13 @@ func LoadConfig(fileName string) Config {
 }
 
 type Config struct {
-	CookieString string            `yaml:"cookie_string"`
-	Cookies      map[string]string `yaml:"-"`
-	Fid          int               `yaml:"fid"`
-	Tid          int               `yaml:"tid"`
-	ContentFile  string            `yaml:"content_file"`
-	Split        string            `yaml:"split"`
-	Cron         string            `yaml:"cron"`
+	CookieString string            `yaml:"cookie_string" toml:"cookie_string" json:"cookie_string"`
+	Cookies      map[string]string `yaml:"-" toml:"-" json:"-"`
+	Fid          int               `yaml:"fid" toml:"fid" json:"fid"`
+	Tid          int               `yaml:"tid" toml:"tid" json:"tid"`
+	ContentFile  string            `yaml:"content_file" toml:"content_file" json:"content_file"`
+	Split        string            `yaml:"split" toml:"split" json:"split"`
+	Cron         string            `yaml:"cron" toml:"cron" json:"cron"`
 }
 
 func (v Config) Verify() bool {
